@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: symfony-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ecommerce:/app/ecommerce
+    working_dir: /app/ecommerce
+    command: php -S 0.0.0.0:8000 -t public
+    depends_on:
+      - mysql
+    environment:
+      - DATABASE_URL=mysql://root:root@mysql:3306/ecommerce?serverVersion=8.0&charset=utf8mb4
+
+  mysql:
+    image: mysql:8.0
+    container_name: symfony-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ecommerce
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: symfony-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:

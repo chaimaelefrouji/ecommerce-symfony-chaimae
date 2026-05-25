@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Profile - Our Store{% endblock %}
+
+{% block body %}
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body text-center">
+                        <img src="{{ asset('images/profile.png') }}" alt="User" class="rounded-circle p-1 bg-primary mb-3" width="110">
+                        <h4 class="mt-3">{{ app.user.fullName }}</h4>
+                        <p class="text-secondary mb-1">{{ app.user.email }}</p>
+                        <p class="text-muted font-size-sm">{{ app.user.city|default('Location not set') }}</p>
+                        <div class="mt-4">
+                            <a href="{{ path('app_logout') }}" class="btn btn-danger w-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Quick Links</h5>
+                        <div class="list-group list-group-flush">
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                My Orders
+                                <span class="badge bg-primary rounded-pill">{{ app.user.orders|length }}</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action">Addresses</a>
+                            <a href="#" class="list-group-item list-group-item-action">Payment Methods</a>
+                            <a href="#" class="list-group-item list-group-item-action">Settings</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-sm-3 fw-bold">Full Name</div>
+                            <div class="col-sm-9 text-secondary">{{ app.user.fullName }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-3 fw-bold">Email</div>
+                            <div class="col-sm-9 text-secondary">{{ app.user.email }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-3 fw-bold">Shipping Address</div>
+                            <div class="col-sm-9 text-secondary">{{ app.user.address|default('Not provided') }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-3 fw-bold">City</div>
+                            <div class="col-sm-9 text-secondary">{{ app.user.city|default('Not provided') }}</div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="btn btn-primary">Edit Profile</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">Recent Orders</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Date</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in app.user.orders %}
+                                        <tr>
+                                            <td>#ORD-{{ order.createdAt|date('Y') }}-{{ order.id }}</td>
+                                            <td>{{ order.createdAt|date('M d, Y') }}</td>
+                                            <td>${{ order.totalPrice|number_format(2) }}</td>
+                                            <td>
+                                                {% if order.status == 'pending' %}
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                {% elseif order.status == 'paid' %}
+                                                    <span class="badge bg-success">Paid</span>
+                                                {% else %}
+                                                    <span class="badge bg-info">{{ order.status|capitalize }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><a href="#" class="btn btn-sm btn-outline-primary">View</a></td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">No orders yet.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
